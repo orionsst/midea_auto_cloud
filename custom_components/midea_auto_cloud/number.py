@@ -69,6 +69,9 @@ class MideaNumberEntity(MideaEntity, NumberEntity, RestoreEntity):
             return
         if value.is_integer():
             value = int(value)
+        if self._config.get("local_only"):
+            self._staged_store()[self._entity_key] = value
+            return
         attribute = self._config.get("attribute", self._entity_key)
         self._device.attributes[attribute] = value
         self.coordinator.async_set_updated_data(self.coordinator._snapshot())
@@ -76,6 +79,14 @@ class MideaNumberEntity(MideaEntity, NumberEntity, RestoreEntity):
     @property
     def native_value(self) -> float | None:
         """Return the current value."""
+        if self._config.get("local_only"):
+            staged = self._staged_store().get(self._entity_key)
+            if staged is not None:
+                try:
+                    return float(staged)
+                except (TypeError, ValueError):
+                    return None
+            return None
         # Use attribute from config if available, otherwise fall back to entity_key
         attribute = self._config.get("attribute", self._entity_key)
         value = self._get_nested_value(attribute)
@@ -138,6 +149,14 @@ class MideaNumberEntity(MideaEntity, NumberEntity, RestoreEntity):
         # T0x44 auto-mode limits), the raw values are strings and comparing a float
         # against them raises "'<' not supported between instances of 'float' and 'str'".
         value = max(self.native_min_value, min(self.native_max_value, value))
+
+        # local_only: stage the value locally instead of sending it.
+        if self._config.get("local_only"):
+            self._staged_store()[self._entity_key] = (
+                int(value) if float(value).is_integer() else float(value)
+            )
+            self.async_write_ha_state()
+            return
 
         # Prefer command templates. command_if_zero is used when the value is 0
         # (e.g. T0xDB delay: appointment must go "off" together with time 0).

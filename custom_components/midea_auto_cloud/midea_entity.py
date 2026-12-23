@@ -155,6 +155,20 @@ class MideaEntity(CoordinatorEntity[MideaDataUpdateCoordinator], Entity):
         """Return device attributes."""
         return self.coordinator.data.attributes if self.coordinator.data else {}
 
+    def _staged_store(self) -> dict:
+        """Per-device local staging area (values are never sent on their own).
+
+        Entities configured with ``local_only`` keep their values here so a
+        button command can reference them via ``{staged:<entity_key>}``
+        placeholders and send everything as ONE atomic control. Attached
+        lazily to the coordinator; state snapshots never overwrite it.
+        """
+        store = getattr(self.coordinator, "staged_values", None)
+        if store is None:
+            store = {}
+            setattr(self.coordinator, "staged_values", store)
+        return store
+
     @property
     def available(self) -> bool:
         """Return if entity is available."""

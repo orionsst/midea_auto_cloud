@@ -118,6 +118,8 @@ class MideaSelectEntity(MideaEntity, SelectEntity):
 
     @property
     def current_option(self):
+        if self._config.get("local_only"):
+            return self._staged_store().get(self._entity_key)
         attribute = self._config.get("attribute", self._entity_key)
         if isinstance(self._key_options, dict):
             matched, ignored = self._dict_get_selected_for_select()
@@ -147,6 +149,12 @@ class MideaSelectEntity(MideaEntity, SelectEntity):
         return self._dict_get_selected(self._key_options)
 
     async def async_select_option(self, option: str):
+        # local_only: stage the selection locally instead of sending it.
+        if self._config.get("local_only"):
+            if option in self.options:
+                self._staged_store()[self._entity_key] = option
+                self.async_write_ha_state()
+            return
         new_status = self._key_options.get(option)
         if not new_status:
             return

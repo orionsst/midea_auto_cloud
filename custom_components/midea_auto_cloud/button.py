@@ -2,6 +2,7 @@ from homeassistant.components.button import ButtonEntity
 from homeassistant.const import Platform
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .core.logger import MideaLogger
@@ -45,6 +46,40 @@ class MideaButtonEntity(MideaEntity, ButtonEntity):
             config=config,
         )
 
+    def _resolve_staged_value(self, value):
+        """Resolve ``{staged:key}`` / ``{staged:key:hour}`` / ``{staged:key:minute}``.
+
+        Reads from this device's local_only staging store. ``:hour``/``:minute``
+        split a total-minutes value into the time/hour pair the protocol needs.
+        Missing staged values raise instead of sending a broken command.
+        """
+        if not isinstance(value, str):
+            return value
+        inner = value.strip()
+        if not (inner.startswith("{staged:") and inner.endswith("}")):
+            return value
+        parts = inner[8:-1].split(":")
+        key = parts[0]
+        part = parts[1] if len(parts) > 1 else None
+        staged = self._staged_store().get(key)
+        if staged is None:
+            raise HomeAssistantError(
+                f"Staged value '{key}' is not set yet — set it before pressing this button"
+            )
+        if part is None:
+            return staged
+        try:
+            number = int(staged)
+        except (TypeError, ValueError):
+            raise HomeAssistantError(
+                f"Staged value '{key}' is not numeric, cannot apply :{part}"
+            )
+        if part == "hour":
+            return number // 60
+        if part == "minute":
+            return number % 60
+        return staged
+
     async def async_press(self) -> None:
         """Handle the button press."""
         # 从配置中获取要执行的命令或操作
@@ -58,8 +93,9 @@ class MideaButtonEntity(MideaEntity, ButtonEntity):
         if command:
             # 如果配置中指定了命令，执行该命令
             if isinstance(command, dict):
-                # 如果是字典，可能需要发送多个属性
-                await self.async_set_attributes(command)
+                # 如果是字典，可能需要发送多个属性；先解析 {staged:...} 暂存引用
+                resolved = {key: self._resolve_staged_value(val) for key, val in command.items()}
+                await self.async_set_attributes(resolved)
             elif isinstance(command, str):
                 # 如果是字符串，可能是特殊命令类型
                 await self._async_execute_command(command)

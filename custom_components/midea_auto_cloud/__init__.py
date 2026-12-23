@@ -15,7 +15,9 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.core import (
     HomeAssistant,
+    ServiceCall,
 )
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.const import (
     Platform,
     CONF_TYPE,
@@ -367,6 +369,64 @@ async def async_setup(hass: HomeAssistant, config: ConfigType):
     return True
 
 
+def _coerce_scalar(value):
+    """把数字型字符串转成 int/float，避免 Lua 端字符串比较失败。"""
+    if isinstance(value, str):
+        stripped = value.strip()
+        if re.fullmatch(r"-?\d+", stripped):
+            return int(stripped)
+        if re.fullmatch(r"-?\d+\.\d+", stripped):
+            return float(stripped)
+    return value
+
+
+def _find_coordinator(hass: HomeAssistant, device_id):
+    device_id = str(device_id)
+    for bucket in (hass.data.get(DOMAIN, {}).get("accounts", {}) or {}).values():
+        coordinator = (bucket.get("coordinator_map") or {}).get(device_id)
+        if coordinator is not None:
+            return coordinator
+    return None
+
+
+def _register_domain_services(hass: HomeAssistant) -> None:
+    """注册通用控制服务（幂等）。
+
+    set_attribute: 多属性一条指令原子下发，例如烤箱
+    "模式 + 温度 + 时长" 的程序启动。字段描述见 translations。
+    send_command: 直接发送自定义命令体（hex）。
+    """
+
+    async def handle_set_attribute(call: ServiceCall) -> None:
+        device_id = call.data.get("device_id")
+        attributes = call.data.get("attributes")
+        if not device_id or not isinstance(attributes, dict) or not attributes:
+            raise HomeAssistantError(
+                "set_attribute requires device_id and a non-empty attributes dict"
+            )
+        coordinator = _find_coordinator(hass, device_id)
+        if coordinator is None:
+            raise HomeAssistantError(f"midea device not found: {device_id}")
+        payload = {str(k): _coerce_scalar(v) for k, v in attributes.items()}
+        await coordinator.async_set_attributes(payload)
+
+    async def handle_send_command(call: ServiceCall) -> None:
+        device_id = call.data.get("device_id")
+        cmd_type = call.data.get("cmd_type")
+        cmd_body = call.data.get("cmd_body")
+        if not device_id or cmd_type is None or not cmd_body:
+            raise HomeAssistantError(
+                "send_command requires device_id, cmd_type and cmd_body"
+            )
+        coordinator = _find_coordinator(hass, device_id)
+        if coordinator is None:
+            raise HomeAssistantError(f"midea device not found: {device_id}")
+        await coordinator.async_send_command(int(cmd_type), str(cmd_body))
+
+    hass.services.async_register(DOMAIN, "set_attribute", handle_set_attribute)
+    hass.services.async_register(DOMAIN, "send_command", handle_send_command)
+
+
 async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry):
     device_type = config_entry.data.get(CONF_TYPE)
     MideaLogger.debug(f"async_setup_entry type={device_type} data={config_entry.data}")
@@ -386,6 +446,9 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry):
         hass.data[DOMAIN].setdefault("cloud_sessions", {})
         hass.data[DOMAIN].setdefault("accounts", {})
         hass.data[DOMAIN].setdefault("cloud_login_locks", {})
+
+        # 注册通用控制服务（幂等，多账号条目下重复调用无害）
+        _register_domain_services(hass)
 
         # 使用账号和服务器作为会话唯一标识
         session_key = session_store.build_session_key(account, server)
@@ -723,6 +786,9 @@ async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry):
                 hass.data.get(DOMAIN, {}).get("accounts", {}).pop(config_entry.entry_id, None)
             except Exception:
                 pass
+            if not hass.data.get(DOMAIN, {}).get("accounts"):
+                hass.services.async_remove(DOMAIN, "set_attribute")
+                hass.services.async_remove(DOMAIN, "send_command")
         return unload_ok
     if device_id is not None:
         device: MiedaDevice = hass.data[DOMAIN][DEVICES][device_id][CONF_DEVICE]
