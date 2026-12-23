@@ -200,6 +200,9 @@
       },
       "reset_filter": {
         "name": "复位滤网提醒"
+      },
+      "start_program": {
+        "name": "启动烹饪"
       }
     },
     "binary_sensor": {
@@ -498,6 +501,12 @@
       },
       "filter_cleanup": {
         "name": "滤网需清洁"
+      },
+      "error_code": {
+        "name": "故障"
+      },
+      "high_temperature": {
+        "name": "高温警示"
       }
     },
     "climate": {
@@ -1761,7 +1770,15 @@
           "area": "区域清扫",
           "zone_index": "分区清扫",
           "zone_rect": "划区清扫",
-          "path": "轨迹清扫"
+          "path": "轨迹清扫",
+          "hot_wind_tube_fan": "热风烤",
+          "double_tube_hot_wind_tube_fan": "上下管热风",
+          "pure_preheat": "预热",
+          "multiple_layer_roast": "多层烤",
+          "high_temperature_clean": "高温清洁",
+          "double_tube_1": "烘焙",
+          "double_tube_hot_wind_tube_fan_1": "烧烤",
+          "double_tube_hot_wind_tube_fan_6": "空气炸"
         }
       },
       "speed": {
@@ -2206,6 +2223,15 @@
           "big": "大冰",
           "small": "小冰"
         }
+      },
+      "staged_work_mode": {
+        "name": "烹饪模式",
+        "state": {
+          "double_tube_1": "烘焙",
+          "double_tube_hot_wind_tube_fan_1": "烧烤",
+          "multiple_layer_roast": "多层烤",
+          "double_tube_hot_wind_tube_fan_6": "空气炸"
+        }
       }
     },
     "sensor": {
@@ -2352,7 +2378,12 @@
           "on_base": "在基站",
           "video_cruise": "视频巡航",
           "video_cruise_pause": "视频巡航暂停",
-          "map_searching_pause": "建图暂停"
+          "map_searching_pause": "建图暂停",
+          "standby": "待机",
+          "save_power": "节能",
+          "work_finish": "完成",
+          "order": "预约",
+          "wait_to_start": "等待启动"
         }
       },
       "sub_work_status": {
@@ -3600,7 +3631,14 @@
         "name": "火力"
       },
       "work_mode": {
-        "name": "工作模式"
+        "name": "工作模式",
+        "state": {
+          "double_tube_1": "烘焙",
+          "double_tube_hot_wind_tube_fan_1": "烧烤",
+          "multiple_layer_roast": "多层烤",
+          "double_tube_hot_wind_tube_fan_6": "空气炸",
+          "ff": "待机"
+        }
       },
       "mouthfeel": {
         "name": "口感"
@@ -3656,6 +3694,14 @@
           "4": "洗涤",
           "8": "待机",
           "32": "待机"
+        }
+      },
+      "pre_heat": {
+        "name": "预热状态",
+        "state": {
+          "off": "关",
+          "work": "预热中",
+          "end": "预热完成"
         }
       }
     },
@@ -3918,6 +3964,30 @@
       },
       "appointment_delay": {
         "name": "预约延时"
+      },
+      "temperature_above": {
+        "name": "设定上管温度"
+      },
+      "temperature_underside": {
+        "name": "设定下管温度"
+      },
+      "hour_set": {
+        "name": "设定时长（时）"
+      },
+      "minute_set": {
+        "name": "设定时长（分）"
+      },
+      "second_set": {
+        "name": "设定时长（秒）"
+      },
+      "staged_temperature_above": {
+        "name": "设定上管温度"
+      },
+      "staged_temperature_underside": {
+        "name": "设定下管温度"
+      },
+      "staged_duration_minutes": {
+        "name": "设定时长（分钟）"
       }
     },
     "fan": {
@@ -5279,6 +5349,9 @@
       },
       "turbo": {
         "name": "加速"
+      },
+      "furnace_light": {
+        "name": "炉灯"
       }
     },
     "text": {

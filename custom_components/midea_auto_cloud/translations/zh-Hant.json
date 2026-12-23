@@ -200,6 +200,9 @@
       },
       "reset_filter": {
         "name": "重設濾網提醒"
+      },
+      "start_program": {
+        "name": "啟動烹飪"
       }
     },
     "binary_sensor": {
@@ -478,6 +481,12 @@
       },
       "filter_cleanup": {
         "name": "濾網需要清潔"
+      },
+      "error_code": {
+        "name": "故障"
+      },
+      "high_temperature": {
+        "name": "高溫警示"
       }
     },
     "climate": {
@@ -1539,7 +1548,25 @@
           "area": "區域清掃",
           "zone_index": "區域索引",
           "zone_rect": "區域矩形",
-          "path": "路徑清掃"
+          "path": "路徑清掃",
+          "above_tube": "上管",
+          "underside_tube": "下管",
+          "double_tube": "上下管",
+          "hot_wind_tube_fan": "熱風烤",
+          "double_tube_hot_wind_tube_fan": "上下管熱風",
+          "pure_steam": "純蒸",
+          "pure_preheat": "預熱",
+          "warm": "保溫",
+          "unfreeze": "解凍",
+          "zymosis": "發酵",
+          "multiple_layer_roast": "多層烤",
+          "scale_clean": "除垢",
+          "clean": "清潔",
+          "remove_odor": "除味",
+          "high_temperature_clean": "高溫清潔",
+          "double_tube_1": "烘焙",
+          "double_tube_hot_wind_tube_fan_1": "燒烤",
+          "double_tube_hot_wind_tube_fan_6": "空氣炸"
         }
       },
       "speed": {
@@ -1626,7 +1653,10 @@
           "power_on": "開機",
           "cancel": "取消",
           "pause": "暫停",
-          "resume": "繼續"
+          "resume": "繼續",
+          "standby": "待機",
+          "work": "運行中",
+          "save_power": "節能"
         }
       },
       "voice": {
@@ -1931,6 +1961,15 @@
           "big": "大冰",
           "small": "小冰"
         }
+      },
+      "staged_work_mode": {
+        "name": "烹飪模式",
+        "state": {
+          "double_tube_1": "烘焙",
+          "double_tube_hot_wind_tube_fan_1": "燒烤",
+          "multiple_layer_roast": "多層烤",
+          "double_tube_hot_wind_tube_fan_6": "空氣炸"
+        }
       }
     },
     "sensor": {
@@ -2041,7 +2080,16 @@
         "name": "移動方向"
       },
       "work_status": {
-        "name": "工作狀態"
+        "name": "工作狀態",
+        "state": {
+          "standby": "待機",
+          "work": "運行中",
+          "pause": "暫停",
+          "save_power": "節能",
+          "work_finish": "完成",
+          "order": "預約",
+          "wait_to_start": "等待啟動"
+        }
       },
       "sub_work_status": {
         "name": "子工作狀態"
@@ -3267,7 +3315,14 @@
         "name": "火力"
       },
       "work_mode": {
-        "name": "工作模式"
+        "name": "工作模式",
+        "state": {
+          "double_tube_1": "烘焙",
+          "double_tube_hot_wind_tube_fan_1": "燒烤",
+          "multiple_layer_roast": "多層烤",
+          "double_tube_hot_wind_tube_fan_6": "空氣炸",
+          "ff": "待機"
+        }
       },
       "mouthfeel": {
         "name": "口感"
@@ -3323,6 +3378,14 @@
           "4": "洗滌",
           "8": "待機",
           "32": "待機"
+        }
+      },
+      "pre_heat": {
+        "name": "預熱狀態",
+        "state": {
+          "off": "關",
+          "work": "預熱中",
+          "end": "預熱完成"
         }
       }
     },
@@ -3576,6 +3639,30 @@
       },
       "appointment_delay": {
         "name": "預約延遲"
+      },
+      "temperature_above": {
+        "name": "設定上管溫度"
+      },
+      "temperature_underside": {
+        "name": "設定下管溫度"
+      },
+      "hour_set": {
+        "name": "設定時長（時）"
+      },
+      "minute_set": {
+        "name": "設定時長（分）"
+      },
+      "second_set": {
+        "name": "設定時長（秒）"
+      },
+      "staged_temperature_above": {
+        "name": "設定上管溫度"
+      },
+      "staged_temperature_underside": {
+        "name": "設定下管溫度"
+      },
+      "staged_duration_minutes": {
+        "name": "設定時長（分鐘）"
       }
     },
     "fan": {
@@ -4937,6 +5024,9 @@
       },
       "turbo": {
         "name": "渦輪"
+      },
+      "furnace_light": {
+        "name": "爐燈"
       }
     },
     "text": {

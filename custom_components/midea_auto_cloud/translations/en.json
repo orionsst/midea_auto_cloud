@@ -200,6 +200,9 @@
       },
       "reset_filter": {
         "name": "Reset Filter Reminder"
+      },
+      "start_program": {
+        "name": "Start Cooking"
       }
     },
     "binary_sensor": {
@@ -478,6 +481,12 @@
       },
       "filter_cleanup": {
         "name": "Filter Needs Cleaning"
+      },
+      "error_code": {
+        "name": "Error"
+      },
+      "high_temperature": {
+        "name": "High Temperature"
       }
     },
     "climate": {
@@ -1539,7 +1548,25 @@
           "area": "Area Clean",
           "zone_index": "Zone Index",
           "zone_rect": "Zone Rectangle",
-          "path": "Path Clean"
+          "path": "Path Clean",
+          "above_tube": "Top Heater",
+          "underside_tube": "Bottom Heater",
+          "double_tube": "Top + Bottom",
+          "hot_wind_tube_fan": "Convection",
+          "double_tube_hot_wind_tube_fan": "Top + Bottom Convection",
+          "pure_steam": "Pure Steam",
+          "pure_preheat": "Preheat",
+          "warm": "Keep Warm",
+          "unfreeze": "Defrost",
+          "zymosis": "Ferment",
+          "multiple_layer_roast": "Multi-layer Roast",
+          "scale_clean": "Descale",
+          "clean": "Clean",
+          "remove_odor": "Deodorize",
+          "high_temperature_clean": "High-temp Clean",
+          "double_tube_1": "Bake",
+          "double_tube_hot_wind_tube_fan_1": "Grill",
+          "double_tube_hot_wind_tube_fan_6": "Air Fry"
         }
       },
       "speed": {
@@ -1626,7 +1653,10 @@
           "power_on": "power on",
           "cancel": "cancel",
           "pause": "pause",
-          "resume": "resume"
+          "resume": "resume",
+          "standby": "Standby",
+          "work": "Working",
+          "save_power": "Power Saving"
         }
       },
       "voice": {
@@ -1931,6 +1961,15 @@
           "big": "Large Ice",
           "small": "Small Ice"
         }
+      },
+      "staged_work_mode": {
+        "name": "Cooking Mode",
+        "state": {
+          "double_tube_1": "Bake",
+          "double_tube_hot_wind_tube_fan_1": "Grill",
+          "multiple_layer_roast": "Multi-layer Roast",
+          "double_tube_hot_wind_tube_fan_6": "Air Fry"
+        }
       }
     },
     "sensor": {
@@ -2041,7 +2080,16 @@
         "name": "Move Direction"
       },
       "work_status": {
-        "name": "Work Status"
+        "name": "Work Status",
+        "state": {
+          "standby": "Standby",
+          "work": "Working",
+          "pause": "Paused",
+          "save_power": "Power Saving",
+          "work_finish": "Finished",
+          "order": "Scheduled",
+          "wait_to_start": "Waiting"
+        }
       },
       "sub_work_status": {
         "name": "Sub Work Status"
@@ -3267,7 +3315,14 @@
         "name": "Fire Power"
       },
       "work_mode": {
-        "name": "Work Mode"
+        "name": "Work Mode",
+        "state": {
+          "double_tube_1": "Bake",
+          "double_tube_hot_wind_tube_fan_1": "Grill",
+          "multiple_layer_roast": "Multi-layer Roast",
+          "double_tube_hot_wind_tube_fan_6": "Air Fry",
+          "ff": "Idle"
+        }
       },
       "mouthfeel": {
         "name": "Mouthfeel"
@@ -3323,6 +3378,14 @@
           "4": "Wash",
           "8": "Standby",
           "32": "Standby"
+        }
+      },
+      "pre_heat": {
+        "name": "Preheat",
+        "state": {
+          "off": "Off",
+          "work": "Preheating",
+          "end": "Done"
         }
       }
     },
@@ -3576,6 +3639,30 @@
       },
       "appointment_delay": {
         "name": "Appointment Delay"
+      },
+      "temperature_above": {
+        "name": "Target Top Temperature"
+      },
+      "temperature_underside": {
+        "name": "Target Bottom Temperature"
+      },
+      "hour_set": {
+        "name": "Set Duration (Hours)"
+      },
+      "minute_set": {
+        "name": "Set Duration (Minutes)"
+      },
+      "second_set": {
+        "name": "Set Duration (Seconds)"
+      },
+      "staged_temperature_above": {
+        "name": "Target Top Temperature"
+      },
+      "staged_temperature_underside": {
+        "name": "Target Bottom Temperature"
+      },
+      "staged_duration_minutes": {
+        "name": "Set Duration (Minutes)"
       }
     },
     "fan": {
@@ -4937,6 +5024,9 @@
       },
       "turbo": {
         "name": "Turbo"
+      },
+      "furnace_light": {
+        "name": "Oven Light"
       }
     },
     "text": {
